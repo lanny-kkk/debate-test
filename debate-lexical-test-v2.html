@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лексический тест для отбора на дебатный чемпионат</title>
+<style>
+:root{
+  --ink:#1a2238; --ink2:#3a4563; --paper:#f5f2ea; --card:#ffffff;
+  --gold:#b08941; --gold-d:#8a6a2f; --line:#d9d2c2; --muted:#6b7280;
+  --ok:#2e7d4f; --bad:#b3403a; --bad-bg:#fbeeec; --ok-bg:#edf6f0;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 "PT Sans",Arial,sans-serif}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.25}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:26px 28px;box-shadow:0 1px 0 rgba(26,34,56,.06)}
+.top{display:flex;align-items:center;gap:14px;margin:8px 0 18px}
+.top svg{flex:none}
+.top h1{font-size:26px;margin:0}
+.tag{display:inline-block;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold-d);border:1px solid var(--gold);border-radius:3px;padding:2px 8px;margin-bottom:10px}
+p{margin:.4em 0 .8em}
+.lead{color:var(--ink2)}
+.domains{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.dom{font-size:13px;background:var(--paper);border:1px solid var(--line);border-radius:3px;padding:4px 10px}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--ink);color:#fff;border:none;border-radius:4px;padding:12px 26px;font-size:17px}
+.btn:hover{background:#2a3554}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.gold{background:var(--gold)} .btn.gold:hover{background:var(--gold-d)}
+.ghost{background:none;border:1px solid var(--line);color:var(--ink2);border-radius:4px;padding:11px 20px;font-size:15px}
+.ghost:hover{border-color:var(--ink2)}
+input[type=text]{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:4px;width:100%;max-width:340px}
+input[type=text]:focus{outline:2px solid var(--gold);outline-offset:1px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--gold);width:0;transition:width .5s ease}
+.prow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px;margin-top:12px}
+.prow b{font-size:15px}
+.progress{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin:14px 0 6px}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.meta span{font-size:12.5px;background:var(--paper);border:1px solid var(--line);border-radius:3px;padding:3px 9px;color:var(--ink2)}
+.qword{font-family:Georgia,serif;font-size:26px;margin:6px 0 2px}
+.sent{color:var(--ink2);margin-bottom:20px}
+.sent b{color:var(--ink);border-bottom:2px solid var(--gold)}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:13px 16px;font-size:16px;transition:border-color .15s, background .15s}
+.opt:hover:not(:disabled){border-color:var(--ink2);background:#fbfaf6}
+.opt:disabled{cursor:default;opacity:.75}
+.opt.picked{border-color:var(--ink);border-width:2px;padding:12px 15px;opacity:1}
+.opt.right{border-color:var(--ok);background:var(--ok-bg);opacity:1}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg);opacity:1}
+.actions{display:flex;justify-content:space-between;align-items:center;margin-top:22px;gap:12px;flex-wrap:wrap}
+.skip{background:none;border:none;color:var(--muted);text-decoration:underline;font-size:14px;padding:6px}
+.skip:hover{color:var(--ink2)}
+.flash{font-size:14px;margin-top:14px;min-height:20px}
+.flash.ok{color:var(--ok)} .flash.bad{color:var(--bad)}
+.big{font-family:Georgia,serif;font-size:44px;margin:8px 0 2px}
+.band{font-size:19px;color:var(--gold-d);font-weight:bold}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px 22px}
+@media(max-width:560px){.grid2{grid-template-columns:1fr}.card{padding:20px 18px}}
+.rev{border-top:1px solid var(--line);margin-top:26px;padding-top:18px}
+.rev h3{margin-top:0}
+.rv{border-left:3px solid var(--bad);padding:8px 14px;margin:10px 0;background:var(--paper);border-radius:0 4px 4px 0}
+.rv b{font-family:Georgia,serif}
+.rv .g{color:var(--muted);font-size:14px}
+.rv .c{color:var(--ok);font-size:14.5px;margin-top:2px}
+.center{text-align:center;margin-top:22px}
+.note{font-size:13.5px;color:var(--muted);margin-top:10px}
+.reveal{opacity:1;transform:none;transition:opacity .5s ease, transform .5s ease}
+.pre-reveal{opacity:0;transform:translateY(14px)}
+@media (prefers-reduced-motion: reduce){.bar i{transition:none}.reveal{transition:none}}
+
+.ledg-tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.tblwrap{overflow-x:auto;margin-top:14px}
+table.ledg{border-collapse:collapse;width:100%;font-size:14px;min-width:760px}
+table.ledg th{background:var(--paper);color:var(--ink2);text-align:left;padding:8px 10px;border-bottom:2px solid var(--line);white-space:nowrap;font-size:13px}
+table.ledg td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+table.ledg tr:hover td{background:var(--paper)}
+table.ledg .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ledg-empty{color:var(--muted);margin-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section id="intro">
+  <div class="top">
+    <svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true">
+      <rect x="2" y="2" width="48" height="48" rx="4" fill="#1a2238"/>
+      <path d="M26 9l12 6-12 6-12-6z" fill="#b08941"/>
+      <line x1="26" y1="21" x2="26" y2="36" stroke="#b08941" stroke-width="2.4"/>
+      <line x1="15" y1="17" x2="37" y2="17" stroke="#f5f2ea" stroke-width="1.4"/>
+      <path d="M15 17l-4 9h8z" fill="#f5f2ea"/>
+      <path d="M37 17l-4 9h8z" fill="#f5f2ea"/>
+      <rect x="18" y="37" width="16" height="4" fill="#b08941"/>
+    </svg>
+    <h1>Лексический тест отбора<br>на дебатный чемпионат</h1>
+  </div>
+  <div class="tag">Business &middot; Law &middot; Economics &middot; Ethics &middot; Rhetoric</div>
+  <p class="lead">67 вопросов по лексике, на которой держатся дебаты: бизнес и экономика, право, этика и сама риторика спора. Слова распределены по уровням A2–C1 по принципу частотных списков Oxford 3000/5000: чем выше уровень, тем ближе лексика к академической и публицистической речи.</p>
+  <div class="domains">
+    <span class="dom">Бизнес — 17</span><span class="dom">Право — 17</span><span class="dom">Экономика — 16</span><span class="dom">Этика — 9</span><span class="dom">Дебаты — 8</span>
+  </div>
+  <p>Для каждого слова прочитайте предложение и выберите вариант, <b>ближайший по смыслу</b> к выделенному слову. Если слово незнакомо — честно нажмите «Не знаю»: это лучше случайного угадывания.</p>
+  <label for="pname" style="display:block;margin:14px 0 6px;font-size:14px;color:var(--ink2)">Ваше имя (необязательно, для ведомости отбора)</label>
+  <input type="text" id="pname" maxlength="60" autocomplete="off">
+  <div class="center"><button class="btn gold" id="start">Начать тест</button></div>
+  <p class="note">Без интернета и регистрации. Результат: уровень CEFR, оценка словарного запаса и точность по каждой теме. Каждый пройденный тест сохраняется в этом браузере и попадает в ведомость, которую можно выгрузить файлом для Excel.</p>
+  <div class="center" style="margin-top:2px"><button class="ghost" id="openLedger">Ведомость результатов</button></div>
+</section>
+
+<section id="quiz" hidden>
+  <div class="progress"><span id="qcount"></span><span id="qleft"></span></div>
+  <div class="bar"><i id="qbar"></i></div>
+  <div class="card" style="margin-top:14px">
+    <div class="meta"><span id="qdom"></span><span id="qlvl"></span></div>
+    <div class="qword" id="qword"></div>
+    <p class="sent" id="qsent"></p>
+    <div class="opts" id="qopts"></div>
+    <div class="actions">
+      <button class="skip" id="skip">Не знаю</button>
+      <button class="btn" id="next" disabled>Далее</button>
+    </div>
+    <div class="flash" id="qflash"></div>
+  </div>
+</section>
+
+<section id="result" hidden>
+  <div class="card">
+    <div class="tag">Результат</div>
+    <div id="rname" style="font-size:15px;color:var(--ink2)"></div>
+    <div class="big" id="rscore"></div>
+    <div class="band" id="rband"></div>
+    <p id="rvocab" class="lead"></p>
+    <h3 style="margin-top:22px">Точность по темам</h3>
+    <div id="rdoms"></div>
+    <h3 style="margin-top:26px">Точность по уровням</h3>
+    <div id="rlvls"></div>
+    <div class="rev" id="rrev" hidden>
+      <h3>Слова на повторение</h3>
+      <div id="rlist"></div>
+    </div>
+    <p class="note" style="margin-top:20px">Тест измеряет узнавание лексики, а не активное владение ею. Для полного профиля кандидата дополните его устным раундом и спичем на подготовленную тему.</p>
+    <div class="center"><button class="ghost" id="again">Пройти заново</button></div>
+  </div>
+</section>
+
+
+<section id="ledger" hidden>
+  <div class="card">
+    <div class="tag">Ведомость</div>
+    <h2 style="font-family:Georgia,serif;margin:6px 0 2px">Результаты участников</h2>
+    <p class="note" style="margin-top:4px">Каждый пройденный тест добавляется в список автоматически. Выгрузите файл — и передайте организаторам. Данные хранятся только в этом браузере.</p>
+    <div class="ledg-tools">
+      <button class="btn" id="expCsv">Скачать CSV для Excel</button>
+      <button class="btn" id="copyTsv">Скопировать для вставки</button>
+      <button class="ghost" id="clearLedg">Очистить ведомость</button>
+    </div>
+    <div class="tblwrap"><table class="ledg" id="ledgtable"></table></div>
+    <p class="ledg-empty" id="ledgempty" hidden>Пока пусто: ведомость заполнится после первого пройденного теста.</p>
+    <p class="flash" id="ledgmsg" style="color:var(--ok)"></p>
+    <div class="center"><button class="ghost" id="backLedg">Назад к тесту</button></div>
+  </div>
+</section>
+
+</div>
+<script>
+const QUESTIONS = [{"w": "company", "l": 0, "d": "Бизнес", "s": "This __WORD__ employs over five hundred people.", "o": ["firm", "school", "hospital", "charity"], "a": 0, "g": "компания, фирма"}, {"w": "customer", "l": 0, "d": "Бизнес", "s": "The shop lost many __WORD__s after the price increase.", "o": ["buyers", "workers", "owners", "neighbours"], "a": 0, "g": "клиент, покупатель"}, {"w": "profit", "l": 0, "d": "Бизнес", "s": "The company made a large __WORD__ last year.", "o": ["money gained after covering costs", "total money received", "money spent on salaries", "money borrowed from a bank"], "a": 0, "g": "прибыль"}, {"w": "deal", "l": 0, "d": "Бизнес", "s": "We finally reached a __WORD__ with the supplier.", "o": ["agreement", "mistake", "protest", "delay"], "a": 0, "g": "сделка"}, {"w": "market", "l": 0, "d": "Бизнес", "s": "There is a growing __WORD__ for electric cars.", "o": ["demand among buyers", "place to park cars", "legal restriction", "factory price"], "a": 0, "g": "рынок"}, {"w": "invest", "l": 0, "d": "Бизнес", "s": "She decided to __WORD__ her savings in a small business.", "o": ["put money into", "take money out of", "hide carefully", "pay taxes on"], "a": 0, "g": "вложить деньги"}, {"w": "strategy", "l": 0, "d": "Бизнес", "s": "Our __WORD__ is to sell only through online stores.", "o": ["plan of action", "legal document", "final product", "advertising image"], "a": 0, "g": "стратегия"}, {"w": "court", "l": 0, "d": "Право", "s": "The case will be decided in __WORD__.", "o": ["place where trials take place", "police station", "government archive", "prison"], "a": 0, "g": "суд"}, {"w": "evidence", "l": 0, "d": "Право", "s": "The police collected new __WORD__ at the scene.", "o": ["proof", "money", "promises", "weapons"], "a": 0, "g": "доказательства"}, {"w": "witness", "l": 0, "d": "Право", "s": "A __WORD__ saw the accident and called the police.", "o": ["person who saw it happen", "police officer", "judge", "suspect"], "a": 0, "g": "свидетель"}, {"w": "fine", "l": 0, "d": "Право", "s": "He had to pay a __WORD__ for parking in the wrong place.", "o": ["sum of money paid as punishment", "reward for good driving", "free ticket", "bank loan"], "a": 0, "g": "штраф"}, {"w": "illegal", "l": 0, "d": "Право", "s": "It is __WORD__ to drive without a licence.", "o": ["against the law", "very dangerous", "unusual but allowed", "good for the environment"], "a": 0, "g": "незаконный"}, {"w": "price", "l": 0, "d": "Экономика", "s": "House __WORD__s keep rising in the capital.", "o": ["cost", "size", "number", "quality"], "a": 0, "g": "цена"}, {"w": "tax", "l": 0, "d": "Экономика", "s": "The government plans to raise __WORD__es on tobacco.", "o": ["money paid to the state", "loans from banks", "prices of all goods", "workers' salaries"], "a": 0, "g": "налог"}, {"w": "debt", "l": 0, "d": "Экономика", "s": "After university, he had a large __WORD__.", "o": ["money that must be repaid", "money saved in a bank", "award for study", "well-paid job"], "a": 0, "g": "долг"}, {"w": "trade", "l": 0, "d": "Экономика", "s": "International __WORD__ has grown quickly this decade.", "o": ["buying and selling between countries", "tourism", "population growth", "farming only"], "a": 0, "g": "торговля"}, {"w": "budget", "l": 0, "d": "Экономика", "s": "The ministry announced its __WORD__ for next year.", "o": ["spending plan", "new law", "election result", "annual report"], "a": 0, "g": "бюджет"}, {"w": "income", "l": 0, "d": "Экономика", "s": "Their __WORD__ from renting flats fell last year.", "o": ["money received", "money owed", "total costs", "property value"], "a": 0, "g": "доход"}, {"w": "honest", "l": 0, "d": "Этика", "s": "She gave an __WORD__ answer about her mistake.", "o": ["truthful", "polite", "funny", "short"], "a": 0, "g": "честный"}, {"w": "fair", "l": 0, "d": "Этика", "s": "The new rules are __WORD__ for both teams.", "o": ["equal and just", "strict", "modern", "written down"], "a": 0, "g": "справедливый"}, {"w": "promise", "l": 0, "d": "Этика", "s": "He kept his __WORD__ to help with the project.", "o": ["thing he said he would do", "secret plan", "gift", "punishment"], "a": 0, "g": "обещание"}, {"w": "argument", "l": 0, "d": "Дебаты", "s": "They presented a strong __WORD__ for reform.", "o": ["reason supporting an opinion", "loud quarrel", "written complaint", "final speech"], "a": 0, "g": "аргумент"}, {"w": "negotiate", "l": 1, "d": "Бизнес", "s": "The union __WORD__d better working conditions with the management.", "o": ["discussed to reach agreement", "refused firmly", "copied silently", "recorded publicly"], "a": 0, "g": "вести переговоры"}, {"w": "liability", "l": 1, "d": "Бизнес", "s": "The director faces personal __WORD__ for the company's losses.", "o": ["legal responsibility", "extra profit", "tax benefit", "salary bonus"], "a": 0, "g": "юридическая ответственность"}, {"w": "compliance", "l": 1, "d": "Бизнес", "s": "Strict __WORD__ with safety rules is required on site.", "o": ["obeying rules", "avoiding rules", "reporting rules to press", "rewriting rules"], "a": 0, "g": "соблюдение правил"}, {"w": "merger", "l": 1, "d": "Бизнес", "s": "The __WORD__ created the country's largest bank.", "o": ["joining of two companies", "closure of a company", "new labour law", "sudden market crash"], "a": 0, "g": "слияние"}, {"w": "turnover", "l": 1, "d": "Бизнес", "s": "The firm's annual __WORD__ exceeded two million dollars.", "o": ["total money received from sales", "money spent on salaries", "number of employees", "amount of debt"], "a": 0, "g": "оборот"}, {"w": "subsidiary", "l": 1, "d": "Бизнес", "s": "The parent company owns three __WORD__s in Asia.", "o": ["companies it controls", "its main competitors", "its suppliers", "its best clients"], "a": 0, "g": "дочерняя компания"}, {"w": "sue", "l": 1, "d": "Право", "s": "Consumers __WORD__d the manufacturer over faulty brakes.", "o": ["took legal action against", "made a deal with", "bought shares in", "advertised for"], "a": 0, "g": "подавать в суд"}, {"w": "breach", "l": 1, "d": "Право", "s": "Selling the client data was a __WORD__ of the contract.", "o": ["violation", "extension", "printed copy", "short summary"], "a": 0, "g": "нарушение (договора)"}, {"w": "verdict", "l": 1, "d": "Право", "s": "The jury reached its __WORD__ after six hours.", "o": ["official decision", "first question", "formal objection", "final punishment"], "a": 0, "g": "вердикт"}, {"w": "jurisdiction", "l": 1, "d": "Право", "s": "The case falls outside this court's __WORD__.", "o": ["authority to hear such cases", "opening hours", "building", "staff"], "a": 0, "g": "юрисдикция"}, {"w": "prosecution", "l": 1, "d": "Право", "s": "The __WORD__ presented new documents to the jury.", "o": ["side bringing criminal charges", "defence team", "panel of jurors", "key witness"], "a": 0, "g": "обвинение (сторона)"}, {"w": "appeal", "l": 1, "d": "Право", "s": "The company filed an __WORD__ against the ruling.", "o": ["request to a higher court", "large fine", "public confession", "financial settlement"], "a": 0, "g": "апелляция"}, {"w": "inflation", "l": 1, "d": "Экономика", "s": "Rising __WORD__ eroded families' purchasing power.", "o": ["general rise in prices", "fall in wages", "growth in exports", "failure of banks"], "a": 0, "g": "инфляция"}, {"w": "subsidy", "l": 1, "d": "Экономика", "s": "Farmers receive a __WORD__ for installing solar equipment.", "o": ["government payment to support an activity", "new tax increase", "heavy fine", "long-term loan"], "a": 0, "g": "субсидия"}, {"w": "recession", "l": 1, "d": "Экономика", "s": "The economy entered a deep __WORD__.", "o": ["period of falling output and jobs", "period of fast growth", "state of price stability", "phase of full employment"], "a": 0, "g": "рецессия"}, {"w": "tariff", "l": 1, "d": "Экономика", "s": "New __WORD__s raised the cost of imported steel.", "o": ["taxes on imported goods", "cheap government loans", "export licences", "quality standards"], "a": 0, "g": "тариф, пошлина"}, {"w": "deficit", "l": 1, "d": "Экономика", "s": "The budget __WORD__ widened to five percent of GDP.", "o": ["shortfall when spending exceeds revenue", "surplus", "debt repayment", "tax cut"], "a": 0, "g": "дефицит"}, {"w": "integrity", "l": 1, "d": "Этика", "s": "The judge is known for her __WORD__.", "o": ["honesty and moral soundness", "private wealth", "personal strictness", "public fame"], "a": 0, "g": "честность, принципиальность"}, {"w": "hypocrisy", "l": 1, "d": "Этика", "s": "Criticising corruption while taking bribes is pure __WORD__.", "o": ["pretending to virtues one does not have", "open honesty", "physical courage", "political loyalty"], "a": 0, "g": "лицемерие"}, {"w": "dilemma", "l": 1, "d": "Этика", "s": "The manager faced a moral __WORD__ between profit and safety.", "o": ["choice between two difficult options", "simple daily task", "legal obligation", "clear victory"], "a": 0, "g": "дилемма"}, {"w": "refute", "l": 1, "d": "Дебаты", "s": "The speaker __WORD__d every statistic with official data.", "o": ["proved wrong", "repeated slowly", "accepted willingly", "postponed"], "a": 0, "g": "опровергать"}, {"w": "concede", "l": 1, "d": "Дебаты", "s": "Even opponents __WORD__d that the reform saved lives.", "o": ["admitted", "denied", "celebrated", "ignored"], "a": 0, "g": "признавать, уступать"}, {"w": "undermine", "l": 1, "d": "Дебаты", "s": "Vague claims __WORD__ the speaker's credibility.", "o": ["weaken", "strengthen", "illustrate", "clarify"], "a": 0, "g": "подрывать"}, {"w": "statute", "l": 2, "d": "Право", "s": "The duty is set out in __WORD__, not in the contract.", "o": ["written law passed by the legislature", "long-standing court practice", "customary rule", "private agreement"], "a": 0, "g": "закон, статут"}, {"w": "precedent", "l": 2, "d": "Право", "s": "The ruling set a __WORD__ for future cases.", "o": ["earlier decision serving as a guide", "final appeal", "new category of crime", "routine court fee"], "a": 0, "g": "прецедент"}, {"w": "tort", "l": 2, "d": "Право", "s": "Negligence is the most common __WORD__.", "o": ["civil wrong causing harm", "type of contract", "criminal sentence", "tax category"], "a": 0, "g": "деликт, гражданское правонарушение"}, {"w": "indemnify", "l": 2, "d": "Право", "s": "The insurer agreed to __WORD__ the firm for the losses.", "o": ["compensate", "investigate", "publicly accuse", "temporarily insure"], "a": 0, "g": "возмещать ущерб"}, {"w": "inadmissible", "l": 2, "d": "Право", "s": "The recording was ruled __WORD__ evidence.", "o": ["not allowed in court", "strictly secret", "obviously forged", "unusually expensive"], "a": 0, "g": "недопустимый (в суде)"}, {"w": "culpable", "l": 2, "d": "Право", "s": "The report found the ministry __WORD__ for the delay.", "o": ["to blame", "entirely innocent", "merely unlucky", "strictly impartial"], "a": 0, "g": "виновный, заслуживающий порицания"}, {"w": "due diligence", "l": 2, "d": "Бизнес", "s": "Investors completed __WORD__ before the acquisition.", "o": ["thorough investigation of a company before buying it", "annual audit of taxes", "broad marketing research", "compulsory staff training"], "a": 0, "g": "всесторонняя проверка перед сделкой"}, {"w": "insolvency", "l": 2, "d": "Бизнес", "s": "__WORD__ forced the retailer to close forty stores.", "o": ["inability to pay one's debts", "record annual profits", "arrival of new management", "planned rebranding"], "a": 0, "g": "неплатёжеспособность"}, {"w": "fiduciary", "l": 2, "d": "Бизнес", "s": "Directors owe __WORD__ duties to shareholders.", "o": ["duties of trust and loyalty", "mainly tax obligations", "advertising duties", "part-time roles"], "a": 0, "g": "фидуциарная обязанность (доверия)"}, {"w": "whistleblower", "l": 2, "d": "Бизнес", "s": "The __WORD__ exposed the accounting fraud.", "o": ["person reporting wrongdoing inside an organisation", "company lawyer", "external auditor", "chief accountant"], "a": 0, "g": "инсайдер, сообщающий о нарушениях"}, {"w": "austerity", "l": 2, "d": "Экономика", "s": "__WORD__ measures cut pensions and public wages.", "o": ["policy of harsh spending cuts", "policy of broad tax cuts", "sudden wage growth", "unlimited borrowing"], "a": 0, "g": "жёсткая бюджетная экономия"}, {"w": "protectionism", "l": 2, "d": "Экономика", "s": "Critics warned that __WORD__ would raise consumer prices.", "o": ["shielding domestic industries with trade barriers", "complete free trade", "mass privatisation", "rapid automation"], "a": 0, "g": "протекционизм"}, {"w": "deregulation", "l": 2, "d": "Экономика", "s": "__WORD__ opened the energy market to competitors.", "o": ["removal of rules restricting business", "new licensing system", "higher industry taxes", "full state ownership"], "a": 0, "g": "дерегулирование"}, {"w": "volatility", "l": 2, "d": "Экономика", "s": "Markets fell sharply, reflecting high __WORD__.", "o": ["rapid unpredictable change", "slow steady growth", "long-term stability", "fixed official prices"], "a": 0, "g": "волатильность"}, {"w": "redistribution", "l": 2, "d": "Экономика", "s": "The party proposed __WORD__ of wealth through progressive taxes.", "o": ["transfer of income across society", "export of private capital", "creation of new money", "complete elimination of taxes"], "a": 0, "g": "перераспределение"}, {"w": "autonomy", "l": 2, "d": "Этика", "s": "Respect for patient __WORD__ limits what doctors may decide.", "o": ["right to self-determination", "professional skill", "strict confidentiality", "obedience to family"], "a": 0, "g": "автономия, самоопределение"}, {"w": "benevolent", "l": 2, "d": "Этика", "s": "A truly __WORD__ government would prioritise the poorest.", "o": ["kind and caring", "harsh but fair", "extremely wealthy", "distant and cold"], "a": 0, "g": "благожелательный"}, {"w": "complicity", "l": 2, "d": "Этика", "s": "Auditors were accused of __WORD__ in the fraud.", "o": ["involvement in wrongdoing", "sheer ignorance", "complete innocence", "open opposition"], "a": 0, "g": "соучастие"}, {"w": "sophistry", "l": 2, "d": "Дебаты", "s": "The minister's answer was dismissed as __WORD__.", "o": ["clever but misleading reasoning", "plain honest truth", "sincere apology", "official statistics"], "a": 0, "g": "софистика"}, {"w": "fallacy", "l": 2, "d": "Дебаты", "s": "Blaming the crash on one minister is a __WORD__.", "o": ["flaw in reasoning", "proven fact", "legal ruling", "campaign promise"], "a": 0, "g": "логическая ошибка"}, {"w": "equivocal", "l": 2, "d": "Дебаты", "s": "The committee's __WORD__ statement satisfied no one.", "o": ["open to several interpretations", "firm and clear", "strictly official", "recently printed"], "a": 0, "g": "двусмысленный"}, {"w": "perfunctory", "l": 2, "d": "Дебаты", "s": "A __WORD__ apology will not rebuild public trust.", "o": ["done with minimal effort or care", "deeply sincere", "impressively eloquent", "unusually prompt"], "a": 0, "g": "поверхностный, формальный"}];
+const LVLNAMES = ["A2–B1","B2","C1"];
+const state = {order:[], i:0, picked:null, answers:[], shuffled:[]};
+
+function shuffle(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+function start(){
+  state.order = shuffle(QUESTIONS.map((_,k)=>k));
+  state.shuffled = QUESTIONS.map((q,k)=>shuffle([0,1,2,3]).map(oi=>({oi,text:q.o[oi]})));
+  state.i = 0; state.answers = new Array(QUESTIONS.length).fill(null);
+  document.getElementById("intro").hidden = true;
+  document.getElementById("result").hidden = true;
+  document.getElementById("quiz").hidden = false;
+  renderQ();
+}
+
+function renderQ(){
+  const k = state.order[state.i], q = QUESTIONS[k];
+  document.getElementById("qcount").textContent = "Вопрос " + (state.i+1) + " из " + QUESTIONS.length;
+  document.getElementById("qleft").textContent = "Осталось: " + (QUESTIONS.length - state.i);
+  document.getElementById("qbar").style.width = (state.i/QUESTIONS.length*100).toFixed(1) + "%";
+  document.getElementById("qdom").textContent = q.d;
+  document.getElementById("qlvl").textContent = "Уровень " + LVLNAMES[q.l];
+  document.getElementById("qword").textContent = q.w;
+  document.getElementById("qsent").innerHTML = esc(q.s).replace("__WORD__","<b>" + esc(q.w) + "</b>");
+  const box = document.getElementById("qopts"); box.innerHTML = "";
+  state.shuffled[k].forEach((opt,pos)=>{
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "opt"; b.textContent = opt.text;
+    b.addEventListener("click",()=>pick(pos,opt.oi,b));
+    box.appendChild(b);
+  });
+  state.picked = null;
+  document.getElementById("next").disabled = true;
+  const f = document.getElementById("qflash"); f.textContent=""; f.className="flash";
+}
+
+function pick(pos,oi,btn){
+  const k = state.order[state.i], q = QUESTIONS[k];
+  if(state.picked!==null) return;
+  state.picked = oi;
+  const buttons = document.querySelectorAll("#qopts .opt");
+  buttons.forEach(b=>b.disabled=true);
+  btn.classList.add("picked");
+  const correct = oi===q.a;
+  state.answers[k] = oi;
+  const f = document.getElementById("qflash");
+  if(correct){ f.textContent = "Верно."; f.className="flash ok"; }
+  else{
+    f.textContent = "Неверно. Правильный ответ — «" + q.o[q.a] + "».";
+    f.className="flash bad";
+    buttons[state.shuffled[k].findIndex(x=>x.oi===q.a)].classList.add("right");
+    btn.classList.add("wrong");
+  }
+  document.getElementById("next").disabled = false;
+  document.getElementById("next").textContent = (state.i+1<QUESTIONS.length) ? "Далее" : "Показать результат";
+}
+
+function skipQ(){
+  if(state.picked!==null) return;
+  const k = state.order[state.i];
+  state.answers[k] = null;
+  document.querySelectorAll("#qopts .opt").forEach(b=>b.disabled=true);
+  state.picked = -2;
+  const f = document.getElementById("qflash");
+  f.textContent = "Пропущено. Правильный ответ — «" + QUESTIONS[k].o[QUESTIONS[k].a] + "».";
+  f.className="flash bad";
+  const buttons = document.querySelectorAll("#qopts .opt");
+  buttons[state.shuffled[k].findIndex(x=>x.oi===QUESTIONS[k].a)].classList.add("right");
+  document.getElementById("next").disabled = false;
+  document.getElementById("next").textContent = (state.i+1<QUESTIONS.length) ? "Далее" : "Показать результат";
+}
+
+function nextQ(){
+  if(state.picked===null) skipQ();
+  state.picked = null;
+  state.i++;
+  if(state.i<QUESTIONS.length) renderQ(); else showResult();
+}
+
+function resultBand(s, f, m, a){
+  if(f < 0.40) return ["A1–A2","Базовый бытовой запас: для дебатного английского пока рановато, нужна системная работа над лексикой."];
+  if(m < 0.50) return ["B1","Уверенный школьный уровень. Базовые дебатные фразы доступны, но профессиональная лексика права и экономики пока западает."];
+  if(a < 0.45) return ["B2","Хороший запас для аргументации. Сложная терминология (jurisdiction, subsidy, precedent) требует добора."];
+  if(a < 0.70) return ["B2+","Крепкий средний плюс: свободно держит атаку по экономике и праву, отдельные продвинутые слова пока выпадают."];
+  return ["C1","Академический и публицистический словарь. Готов к позициям спикера на чемпионате."];
+}
+function vocabEstimate(score){
+  const t=[[10,1500],[18,2500],[26,3500],[34,5000],[42,7000],[50,9000],[58,12000]];
+  for(const [lim,v] of t){ if(score<lim) return v; }
+  return 16000;
+}
+
+function showResult(){
+  document.getElementById("quiz").hidden = true;
+  document.getElementById("result").hidden = false;
+  const name = document.getElementById("pname").value.trim();
+  document.getElementById("rname").textContent = name ? "Участник: " + name : "";
+  let score=0; const byLvl={0:[0,0],1:[0,0],2:[0,0]}, byDom={};
+  QUESTIONS.forEach((q,k)=>{
+    const ok = state.answers[k]===q.a;
+    if(ok) score++;
+    byLvl[q.l][1]++; if(ok) byLvl[q.l][0]++;
+    if(!byDom[q.d]) byDom[q.d]=[0,0];
+    byDom[q.d][1]++; if(ok) byDom[q.d][0]++;
+  });
+  document.getElementById("rscore").textContent = score + " / " + QUESTIONS.length;
+  const f = byLvl[0][0]/byLvl[0][1], m = byLvl[1][0]/byLvl[1][1], a = byLvl[2][0]/byLvl[2][1];
+  const [band,desc] = resultBand(score,f,m,a);
+  document.getElementById("rband").textContent = "Уровень запаса: " + band;
+  document.getElementById("rvocab").textContent = "Ориентировочный объём словаря: около " + vocabEstimate(score).toLocaleString("ru-RU") + " слов. " + desc;
+  const mk=(label,arr)=>{const p=document.createElement("div");p.className="prow";
+    p.innerHTML="<b>"+esc(label)+"</b><span>"+arr[0]+" из "+arr[1]+"</span>";
+    const bar=document.createElement("div");bar.className="bar";
+    const fill=document.createElement("i");fill.style.width=(arr[1]?100*arr[0]/arr[1]:0)+"%";
+    bar.appendChild(fill);p.appendChild(bar);return p;};
+  const rdoms=document.getElementById("rdoms");
+  Object.keys(byDom).forEach(d=>rdoms.appendChild(mk(d,byDom[d])));
+  const rlvls=document.getElementById("rlvls");
+  LVLNAMES.forEach((n,i)=>rlvls.appendChild(mk(n,byLvl[i])));
+  const wrong=[];
+  QUESTIONS.forEach((q,k)=>{ if(state.answers[k]!==q.a) wrong.push(q); });
+  document.getElementById("rrev").hidden = wrong.length===0;
+  const list=document.getElementById("rlist"); list.innerHTML="";
+  wrong.forEach(q=>{
+    const div=document.createElement("div"); div.className="rv";
+    const b=document.createElement("div"); b.innerHTML="<b>"+esc(q.w)+"</b> <span class='g'>("+esc(q.d)+", "+LVLNAMES[q.l]+")</span> — "+esc(q.g);
+    const c=document.createElement("div"); c.className="c"; c.textContent=q.o[q.a];
+    const s=document.createElement("div"); s.className="g";
+    const tmp=document.createElement("div"); tmp.innerHTML=esc(q.s).replace("__WORD__","<b>"+esc(q.w)+"</b>"); s.appendChild(tmp);
+    div.appendChild(b); div.appendChild(c); div.appendChild(s); list.appendChild(div);
+  });
+  const vocab = vocabEstimate(score);
+  saveAttempt({name: name, score: score, band: band, vocab: vocab,
+    byDom: byDom, byLvl: byLvl, wrongWords: wrong.map(q=>q.w)});
+  window.scrollTo(0,0);
+}
+
+
+/* ---------- Ведомость результатов ---------- */
+const LEDG_KEY = "debate_lex_ledger";
+
+function loadLedger(){
+  try{ return JSON.parse(localStorage.getItem(LEDG_KEY) || "[]"); }
+  catch(e){ return []; }
+}
+function storeLedger(rows){
+  try{ localStorage.setItem(LEDG_KEY, JSON.stringify(rows)); return true; }
+  catch(e){ return false; }
+}
+function saveAttempt(rec){
+  const rows = loadLedger();
+  const now = new Date();
+  rec.date = now.toLocaleDateString("ru-RU");
+  rec.time = now.toLocaleTimeString("ru-RU", {hour:"2-digit", minute:"2-digit"});
+  rec.ts = now.getTime();
+  rows.push(rec);
+  return storeLedger(rows);
+}
+function fmtFrac(arr){
+  const pct = arr[1] ? Math.round(100*arr[0]/arr[1]) : 0;
+  return arr[0] + "/" + arr[1] + " (" + pct + "%)";
+}
+function renderLedger(){
+  const rows = loadLedger().sort((a,b)=>b.ts-a.ts);
+  const tbl = document.getElementById("ledgtable");
+  const empty = document.getElementById("ledgempty");
+  tbl.innerHTML = "";
+  empty.hidden = rows.length > 0;
+  document.getElementById("expCsv").disabled = rows.length===0;
+  document.getElementById("copyTsv").disabled = rows.length===0;
+  document.getElementById("clearLedg").disabled = rows.length===0;
+  if(rows.length===0) return;
+  const thead = document.createElement("thead");
+  const trh = document.createElement("tr");
+  ["№","Имя","Дата","Время","Балл","%","Уровень","Словарь","Бизнес","Право","Экономика","Этика","Дебаты","Слова на повторение"].forEach(h=>{
+    const th = document.createElement("th"); th.textContent = h; trh.appendChild(th);
+  });
+  thead.appendChild(trh); tbl.appendChild(thead);
+  const tbody = document.createElement("tbody");
+  rows.forEach((r,idx)=>{
+    const tr = document.createElement("tr");
+    const cells = [
+      String(idx+1),
+      r.name || "(без имени)",
+      r.date, r.time,
+      r.score + " / " + QUESTIONS.length,
+      Math.round(100*r.score/QUESTIONS.length) + "%",
+      r.band, r.vocab.toLocaleString("ru-RU"),
+      fmtFrac(r.byDom["Бизнес"] || [0,0]),
+      fmtFrac(r.byDom["Право"] || [0,0]),
+      fmtFrac(r.byDom["Экономика"] || [0,0]),
+      fmtFrac(r.byDom["Этика"] || [0,0]),
+      fmtFrac(r.byDom["Дебаты"] || [0,0]),
+      r.wrongWords.join(", ")
+    ];
+    cells.forEach((c,i)=>{
+      const td = document.createElement("td");
+      td.textContent = c;
+      if(i<4 || i===5) td.className = "num";
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+  tbl.appendChild(tbody);
+}
+function csvCell(s){
+  s = String(s);
+  return '"' + s.replace(/"/g,'""') + '"';
+}
+function ledgerRows(){
+  const rows = loadLedger().sort((a,b)=>b.ts-a.ts);
+  const head = ["№","Имя","Дата","Время","Балл","Из","Процент","Уровень","Словарь (слов)",
+    "Бизнес","Право","Экономика","Этика","Дебаты","Слова на повторение"];
+  const body = rows.map((r,i)=>[
+    i+1,
+    r.name || "(без имени)",
+    r.date, r.time,
+    r.score, QUESTIONS.length,
+    Math.round(100*r.score/QUESTIONS.length),
+    r.band, r.vocab,
+    fmtFrac(r.byDom["Бизнес"] || [0,0]),
+    fmtFrac(r.byDom["Право"] || [0,0]),
+    fmtFrac(r.byDom["Экономика"] || [0,0]),
+    fmtFrac(r.byDom["Этика"] || [0,0]),
+    fmtFrac(r.byDom["Дебаты"] || [0,0]),
+    r.wrongWords.join(", ")
+  ]);
+  return [head].concat(body);
+}
+function msg(text){
+  const m = document.getElementById("ledgmsg");
+  m.textContent = text;
+  setTimeout(()=>{ if(m.textContent===text) m.textContent=""; }, 4000);
+}
+function exportCsv(){
+  const data = ledgerRows().map(r=>r.map(csvCell).join(";")).join("\r\n");
+  const blob = new Blob(["\uFEFF" + data], {type: "text/csv;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "ведомость_дебаты.csv";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 3000);
+  msg("Файл ведомости скачан: разделитель — точка с запятой, кодировка UTF-8 с BOM.");
+}
+function copyTsv(){
+  const text = ledgerRows().map(r=>r.map(c=>String(c).replace(/\t/g," ")).join("\t")).join("\n");
+  const done = ()=>msg("Скопировано. Вставьте в Excel или Google Таблицы — данные лягут по столбцам.");
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, ()=>fallbackCopy(text, done));
+  } else fallbackCopy(text, done);
+}
+function fallbackCopy(text, done){
+  const ta = document.createElement("textarea");
+  ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); done(); }
+  catch(e){ msg("Не удалось скопировать автоматически — используйте «Скачать CSV»."); }
+  ta.remove();
+}
+function openLedger(){
+  renderLedger();
+  document.getElementById("intro").hidden = true;
+  document.getElementById("result").hidden = true;
+  document.getElementById("ledger").hidden = false;
+  window.scrollTo(0,0);
+}
+
+document.getElementById("start").addEventListener("click",start);
+document.getElementById("next").addEventListener("click",nextQ);
+document.getElementById("skip").addEventListener("click",skipQ);
+document.getElementById("again").addEventListener("click",()=>{document.getElementById("result").hidden=true;document.getElementById("intro").hidden=false;});
+document.getElementById("openLedger").addEventListener("click",openLedger);
+document.getElementById("backLedg").addEventListener("click",()=>{document.getElementById("ledger").hidden=true;document.getElementById("intro").hidden=false;});
+document.getElementById("expCsv").addEventListener("click",exportCsv);
+document.getElementById("copyTsv").addEventListener("click",copyTsv);
+document.getElementById("clearLedg").addEventListener("click",()=>{
+  if(loadLedger().length===0) return;
+  if(confirm("Удалить все сохранённые результаты из этого браузера? Действие необратимо.")){
+    storeLedger([]); renderLedger(); msg("Ведомость очищена.");
+  }
+});
+window.addEventListener("keydown",e=>{ if(e.key==="Enter" && !document.getElementById("quiz").hidden) nextQ(); });
+</script>
+</body>
+</html>
